@@ -1,0 +1,53 @@
+# /etc/fleet-server/config.toml
+listen = "127.0.0.1:8080"          # put a TLS-terminating reverse proxy in front
+database = "/var/lib/fleet-server/fleet.db"
+
+# Tokens may also come from FLEET_ADMIN_TOKEN / FLEET_AGENT_TOKEN (these take precedence).
+# Generate with: openssl rand -hex 32
+# admin_token = "..."
+# agent_token = "..."
+
+poll_interval_secs = 30            # heartbeat interval agents are told to use
+offline_after_secs = 120           # hosts are shown OFFLINE after this long without a heartbeat
+
+[alerting]
+evaluation_interval_secs = 30      # how often rules are evaluated
+renotify_secs = 14400              # repeat notifications for alerts still firing (0 = never)
+history_days = 30                  # keep resolved alerts and delivery records this long
+
+# Generic JSON webhook. Each POST carries X-Fleet-Event, X-Fleet-Delivery (stable across retries,
+# for de-duplication) and, with a secret, X-Fleet-Timestamp and
+# X-Fleet-Signature = "sha256=" + hex(HMAC-SHA256(secret, "<timestamp>.<body>")).
+# See lab/webhook-receiver.py for a verifying receiver. Failed deliveries are retried for ~2 hours.
+# [[alerting.webhooks]]
+# name = "ops"
+# url = "https://alerts.example.com/fleet"
+# secret_env = "FLEET_WEBHOOK_OPS_SECRET"   # or secret = "..." (at least 16 characters)
+# headers = { "X-Team" = "infra" }
+# min_severity = "warning"                  # info | warning | critical
+# send_resolved = true
+# timeout_secs = 10
+
+# Rules defined here are read-only through the API; `fleetctl rules apply` manages others.
+# Condition types: metric (see `fleetctl rules metrics`), host_down, reboot_required, check.
+[[alerting.rules]]
+name = "host-down"
+severity = "critical"
+condition = { type = "host_down", after_secs = 300 }
+
+[[alerting.rules]]
+name = "disk-full"
+severity = "critical"
+for_secs = 300
+condition = { type = "metric", metric = "disk_used_pct_max", op = ">", threshold = 90 }
+
+[[alerting.rules]]
+name = "reboot-pending"
+severity = "info"
+for_secs = 604800                  # a week
+condition = { type = "reboot_required" }
+
+# [[alerting.rules]]
+# name = "nginx"
+# selector = { labels = { role = "web" } }
+# condition = { type = "check", name = "nginx", min_status = "warning" }

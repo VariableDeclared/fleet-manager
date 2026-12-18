@@ -1,0 +1,41 @@
+# /etc/fleet-agent/config.toml
+server_url = "https://fleet.example.com"
+
+# Prefer token_file (or the FLEET_AGENT_TOKEN env var) over an inline token.
+token_file = "/etc/fleet-agent/token"
+
+# Initial heartbeat interval; the server can override it.
+heartbeat_interval_secs = 30
+
+# How often to recount pending package updates for heartbeats (also recounted after each patch).
+update_check_interval_secs = 3600
+
+# Private PKI: trust ONLY this CA for the server certificate (system CAs are then ignored).
+# ca_cert = "/etc/fleet-agent/ca.pem"
+
+# Log mutating commands (apt-get install, reboot, ...) instead of running them.
+dry_run = false
+
+# Defaults to /etc/machine-id.
+# host_id = "..."
+
+# Labels used to select hosts, e.g. `fleetctl hosts list -l env=prod`.
+[labels]
+env = "prod"
+role = "web"
+
+# Custom checks (Nagios plugin semantics: exit 0 OK, 1 WARNING, 2 CRITICAL, other UNKNOWN).
+# They run as root on this host and are defined only here: the server never sends commands to
+# run. Results are reported in every heartbeat; alert on them with a `check` rule on the server.
+# Test them with: fleet-agent checks
+#
+# [[checks]]
+# name = "nginx"
+# command = ["/usr/lib/nagios/plugins/check_http", "-H", "localhost"]   # absolute path, no shell
+# interval_secs = 60
+# timeout_secs = 10
+#
+# [[checks]]
+# name = "backup-fresh"
+# command = ["/bin/sh", "-c", "find /backup -maxdepth 1 -mmin -1500 | grep -q . || { echo 'no backup in 25h'; exit 2; }"]
+# interval_secs = 600

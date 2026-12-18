@@ -1,0 +1,26 @@
+[Unit]
+Description=Fleet manager control plane
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/fleet-server --config /etc/fleet-server/config.toml
+# Tokens via EnvironmentFile keeps them out of the world-readable unit and config.
+EnvironmentFile=-/etc/fleet-server/env
+Restart=always
+RestartSec=5
+DynamicUser=yes
+StateDirectory=fleet-server
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+Environment=RUST_LOG=info
+
+[Install]
+WantedBy=multi-user.target

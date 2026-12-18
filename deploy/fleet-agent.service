@@ -1,0 +1,19 @@
+[Unit]
+Description=Fleet manager agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/fleet-agent --config /etc/fleet-agent/config.toml run
+Restart=always
+RestartSec=10
+# The agent manages packages and reboots, so it runs as root without filesystem sandboxing.
+User=root
+# Let a running job (e.g. a package upgrade) finish reporting before being killed.
+TimeoutStopSec=120
+KillMode=mixed
+Environment=RUST_LOG=info
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,32 @@
+# Appended to the VM lab server's config by lab/vm-lab.sh. Pairs with lab/webhook-receiver.py.
+[alerting]
+evaluation_interval_secs = 5
+renotify_secs = 0
+
+[[alerting.webhooks]]
+name = "lab"
+url = "http://host.docker.internal:18090/hook"
+secret = "lab-webhook-secret-000001"
+
+[[alerting.rules]]
+name = "host-down"
+description = "No heartbeat from the agent"
+severity = "critical"
+condition = { type = "host_down", after_secs = 30 }
+
+[[alerting.rules]]
+name = "lab-flag"
+description = "The lab failure flag /tmp/fleet-lab-fail exists"
+severity = "critical"
+condition = { type = "check", name = "lab-flag" }
+
+[[alerting.rules]]
+name = "cron-down"
+severity = "warning"
+condition = { type = "check", name = "cron", min_status = "warning" }
+
+[[alerting.rules]]
+name = "reboot-pending"
+severity = "info"
+for_secs = 60
+condition = { type = "reboot_required" }
